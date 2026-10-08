@@ -313,17 +313,17 @@ impl<S: WrappedStorage, L> WrappedStorageTxn for Txn<'_, S, L> {
 }
 
 #[cfg(test)]
-mod test {
+pub(super) mod test {
     use super::Txn;
     use crate::errors::Result;
     use crate::storage::inmemory::InMemoryStorage;
     use crate::storage::send_wrapper::{WrappedStorage, WrappedStorageTxn, Wrapper};
     use async_trait::async_trait;
 
-    struct Buffered(InMemoryStorage);
+    pub(crate) struct Buffered<S>(pub(crate) S);
 
     #[async_trait(?Send)]
-    impl WrappedStorage for Buffered {
+    impl<S: WrappedStorage> WrappedStorage for Buffered<S> {
         async fn txn<'a>(&'a mut self) -> Result<Box<dyn WrappedStorageTxn + 'a>> {
             Ok(Box::new(Txn::new(&mut self.0, ())))
         }
